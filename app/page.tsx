@@ -104,7 +104,28 @@ export default function Home() {
     534352: 'scroll',
   };
   const aaveNetwork = network?.id ? aaveNetworkByChainId[network.id] : undefined;
-  const [active, setActive] = useState('Overview');
+  const [active, setActiveState] = useState('Overview');
+  const setActive = (section: string) => {
+    setActiveState(section);
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (section === 'Overview') params.delete('section');
+      else params.set('section', section.toLowerCase().replace(/\s+/g, '-'));
+      const query = params.toString();
+      window.history.pushState(null, '', query ? window.location.pathname + '?' + query : window.location.pathname);
+    }
+  };
+
+  useEffect(() => {
+    const restoreSection = () => {
+      const slug = new URLSearchParams(window.location.search).get('section');
+      const match = nav.find(item => item.label.toLowerCase().replace(/\s+/g, '-') === slug);
+      setActiveState(match?.label ?? 'Overview');
+    };
+    restoreSection();
+    window.addEventListener('popstate', restoreSection);
+    return () => window.removeEventListener('popstate', restoreSection);
+  }, []);
   const [aaveMarkets, setAaveMarkets] = useState<AaveMarket[]>([]);
   const [aaveLoading, setAaveLoading] = useState(false);
   const [aaveError, setAaveError] = useState('');
