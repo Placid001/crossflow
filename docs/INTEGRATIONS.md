@@ -1,58 +1,158 @@
-# Integrations
+# Crossflow Integrations
 
-This page records the integrations visible in the current `main` branch. A data integration or contract read must not be confused with a transaction integration.
+Crossflow connects DeFi protocols, blockchain infrastructure, AI services, and programmable circuit technology in a unified application. This document describes each integration's role and distinguishes live data access and contract evaluation from simulated portfolio workflows.
 
-## OKX X Layer
+## 1. OKX X Layer
 
-Crossflow defines X Layer as an EVM network with chain ID **196** in `lib/blockchain/xlayer.ts`. The wallet network selector also includes X Layer.
+### Role in Crossflow
 
-- RPC: `https://rpc.xlayer.tech`
-- Explorer: [OKLink X Layer](https://www.oklink.com/xlayer)
-- Native currency: OKB
+OKX X Layer is one of the EVM networks supported by Crossflow. It provides the network environment for the platform's TapeOut-related contract interactions and is included in the wallet's network configuration.
 
-### TapeOut circuit processor
+### Network configuration
 
-The TapeOut API uses viem public-client contract reads against the processor contract:
+- **Network:** OKX X Layer
+- **Chain ID:** `196`
+- **RPC endpoint:** `https://rpc.xlayer.tech`
+- **Native currency:** OKB
+- **Block explorer:** [OKLink X Layer](https://www.oklink.com/xlayer)
+- **Configuration:** `lib/blockchain/xlayer.ts`
 
-`0xdc76f123838b5398A173D215a2c8338Ad189C9a8`
+## 2. TapeOut
 
-The verification route reads circuit metadata, evaluates test inputs, and retrieves transaction-receipt / token-event evidence associated with circuit registration. The borrowing comparator endpoint validates integer-cent input strings, enforces uint64 bounds, checks expected circuit metadata, encodes the two values as little-endian uint64 inputs, and calls the circuit's evaluation method.
+### Role in Crossflow
 
-A result of ALLOW or DENY is only the output of the comparator for those inputs. It does not submit a borrow transaction, transfer assets, or guarantee creditworthiness.
+Crossflow integrates TapeOut for programmable, on-chain policy evaluation. The integration exposes circuit metadata and evaluates supplied inputs against the configured circuit. It demonstrates how deterministic circuit logic can complement DeFi risk and decision-support workflows.
 
-The associated transistor contract configured in the verification route is:
+### Contract integration
 
-`0x05264cf3862266165401d3961935D0D230bC8fd6`
+- **Processor contract:** `0xdc76f123838b5398A173D215a2c8338Ad189C9a8`
+- **Transistor contract:** `0x05264cf3862266165401d3961935D0D230bC8fd6`
 
-The `tapeout-design/` directory contains circuit source/design artifacts, netlists, simulation scripts, and verification helpers. Review those files alongside the on-chain evidence before making claims about circuit correctness.
+The application uses viem public-client reads to retrieve circuit metadata and evaluate test inputs. The verification flow also retrieves transaction-receipt and token-event evidence associated with circuit registration.
 
-## Aave V3
+The borrowing comparator endpoint validates integer-cent input strings, enforces uint64 bounds, checks the expected circuit metadata, encodes the two values as little-endian uint64 inputs, and calls the circuit evaluation method.
 
-Aave integration is read-only in the current application:
-- Market data is read through Aave protocol data-provider contracts.
-- Wallet account data is read through the pool's `getUserAccountData` and reserve-level user data methods.
-- Network deployment configuration is maintained in `lib/aave/deployments.ts`.
+### Circuit artifacts
 
-Configured networks: Ethereum, Arbitrum One, Optimism, Polygon, Base, BNB Chain, Avalanche, Scroll, and X Layer.
+The `tapeout-design/` directory contains circuit design artifacts, netlists, simulation scripts, and verification helpers. These materials complement the on-chain integration and should be reviewed when assessing circuit behavior.
 
-The UI checks that the connected wallet's active chain matches the selected Aave network before requesting wallet-specific account data. These reads do not submit supply, borrow, repay, or withdraw transactions.
+### Important interpretation
 
-## Morpho Blue
+An **ALLOW** or **DENY** result represents only the comparator's output for the supplied inputs. It is not a loan approval, a creditworthiness guarantee, an asset transfer, or execution of a borrowing transaction. The comparator does not independently establish the correctness of all financial or risk assumptions.
 
-Crossflow calls the public Morpho API at `https://api.morpho.org` for listed market configurations, state, trailing APY averages, liquidity, and wallet positions.
+## 3. Aave V3
 
-Market details are fetched with bounded batches and independent request status. Raw asset quantities are not treated as USD values without token-decimal and price context. APY averages are trailing values, not guaranteed future yields.
+### Role in Crossflow
 
-## Token prices
+Aave V3 supplies live, read-only lending-market and connected-wallet account information. Crossflow uses these reads to present market conditions and relevant account metrics in its multi-chain interface.
 
-The `/api/prices` route requests USD prices for OKB, ETH, BNB, and POL from CoinGecko's public simple-price endpoint. If the provider fails or a field is missing, the API returns null for that token rather than inventing a price.
+### Supported networks
 
-## AI Copilot
+Deployment configuration is maintained in `lib/aave/deployments.ts`. The configured networks are:
 
-The `/api/copilot` route calls Groq using the server-only `GROQ_API_KEY` environment variable. It validates message roles and content, limits the conversation history and message sizes, and bounds the supplied account context.
+- Ethereum
+- Arbitrum One
+- Optimism
+- Polygon
+- Base
+- BNB Chain
+- Avalanche
+- Scroll
+- OKX X Layer
 
-The Copilot can explain concepts and reason about supplied data. It does not sign or execute blockchain transactions, and it must not be presented as an oracle or a replacement for independent protocol checks.
+### Data access
 
-## Wallet connectivity
+Crossflow reads market and reserve information through Aave protocol data-provider contracts. For a connected wallet, it reads account data through the Pool's `getUserAccountData` method and reserve-level user data methods.
 
-The shared wallet provider uses the injected EVM provider interface. It requests account access, reads chain ID and native balance, listens for account/network changes, and supports switching to configured networks. Wallet connectivity is distinct from the simulated demo ledger.
+Wallet-specific reads require the connected wallet's active chain to match the selected Aave network.
+
+### Transaction boundary
+
+The Aave integration described here is read-only. The Supply, Borrow, Repay, and Withdraw interfaces in Crossflow do not currently submit Aave transactions on-chain.
+
+## 4. Morpho Blue
+
+### Role in Crossflow
+
+Morpho provides market and position information that broadens Crossflow's view of DeFi lending opportunities beyond a single protocol.
+
+### Data access
+
+Crossflow queries the public Morpho API:
+
+- API endpoint: [https://api.morpho.org](https://api.morpho.org)
+- Market configurations and state
+- Market liquidity information
+- Trailing APY averages
+- Connected-wallet positions
+
+Market details are requested in bounded batches, with request status tracked independently so that one failed request does not have to be interpreted as valid market data.
+
+### Data interpretation
+
+Raw asset quantities are not USD values unless token decimals and price context are applied. Trailing APY figures describe historical periods and are not guaranteed future yields.
+
+Morpho integration is used for data retrieval and display; it does not mean Crossflow submits Morpho lending transactions.
+
+## 5. Groq AI
+
+### Role in Crossflow
+
+Groq powers the Crossflow AI Copilot. The Copilot helps users interpret DeFi concepts and supplied platform context, understand risk-related information, and explore market and strategy questions.
+
+### Application integration
+
+The server-side `/api/copilot` route sends requests to Groq. The API key is supplied through the server-only `GROQ_API_KEY` environment variable and should not be exposed in client-side code.
+
+The route validates message roles and content, limits conversation history and message sizes, and bounds the account context supplied to the model.
+
+### Operational boundary
+
+The Copilot provides AI-generated explanations and decision support. It does not sign transactions, execute blockchain actions, or act as an independent market-data oracle. Users should verify important information against the relevant protocol and data sources.
+
+## 6. CoinGecko
+
+### Role in Crossflow
+
+CoinGecko supplies token price information used by Crossflow's market and portfolio presentation.
+
+The `/api/prices` route requests USD prices from CoinGecko's public simple-price endpoint for:
+
+- OKB
+- ETH
+- BNB
+- POL
+
+If the provider request fails or a token price is missing, the API returns a null value for that token rather than fabricating a price.
+
+## 7. EVM Wallet Connectivity
+
+### Role in Crossflow
+
+Crossflow supports injected EVM wallets, allowing users to connect an account and view relevant network and wallet context within the application.
+
+The shared wallet provider:
+
+- Requests account access from the injected wallet.
+- Reads the connected account and active chain ID.
+- Reads the account's native-token balance.
+- Listens for account and network changes.
+- Supports switching to configured networks.
+
+Wallet connectivity provides account and network context for supported reads. It is separate from Crossflow's simulated demo ledger and does not imply that the application's lending or bridge workflows execute transactions on-chain.
+
+## Integration Summary
+
+| Integration | Crossflow capability | Execution boundary |
+|---|---|---|
+| OKX X Layer | EVM network configuration and TapeOut contract environment | Network support does not itself execute lending or bridge transactions |
+| TapeOut | Circuit metadata reads and on-chain input evaluation | Comparator output only; no loan approval or borrowing execution |
+| Aave V3 | Live market and connected-wallet account reads | Read-only |
+| Morpho Blue | Live market and wallet-position data through the public API | Data integration; no lending transaction execution |
+| Groq | AI Copilot explanations and decision support | Does not sign or execute transactions |
+| CoinGecko | Token price data | External market-data source; values may be unavailable |
+| EVM wallet | Account connection, chain context, and native balance | Wallet connection is distinct from simulated portfolio actions |
+
+---
+
+Crossflow combines these integrations to provide a connected view of multi-chain DeFi markets, AI-assisted interpretation, risk analysis, and programmable policy evaluation. The application distinguishes live protocol and network interactions from simulated lending, borrowing, and cross-chain workflows.
