@@ -99,7 +99,7 @@ Crossflow brings related lending-intelligence workflows into one interface rathe
 - Supports financial calculations with stated assumptions.
 - Uses Groq through a server-side application endpoint.
 
-AI responses are informational and may be incomplete or incorrect. The Copilot does not execute transactions or independently verify account data.
+
 
 **Risk analysis and strategy simulation**
 - Risk Centre for portfolio and borrowing-risk visibility.
