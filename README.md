@@ -292,13 +292,9 @@ The application is organized around `app/` for routes and dashboard UI, `compone
 - Treat AI-generated explanations and external market data as informational inputs that may require independent verification.
 - Do not interpret simulated positions or scenario outputs as real financial positions or guaranteed outcomes.
 
-### Demo and project links
+### Project links
 
 - **Source code:** https://github.com/Placid001/crossflow
-- **Hackathon information:** https://web3.okx.com/xlayer/build-x-series
-
-For the hackathon demo, show the user problem, a focused walkthrough of the working product, the TapeOut/X Layer integration, the intended users and proposed business model, and clearly distinguish live functionality from simulated workflows.
-
 ---
 
 ## Contributing
