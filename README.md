@@ -297,14 +297,6 @@ The application is organized around `app/` for routes and dashboard UI, `compone
 - **Source code:** https://github.com/Placid001/crossflow
 ---
 
-## Contributing
-
-Issues and pull requests are welcome. When proposing changes:
-
-1. Describe the problem and the affected user flow.
-2. Keep live protocol data clearly distinguished from simulated data.
-3. Include relevant validation steps.
-4. Never include secrets, private keys, or production credentials in commits.
 
 ## License
 
