@@ -14,72 +14,67 @@ Built with an ecosystem-oriented approach, Crossflow brings together integration
 
 > **Project status:** Hackathon prototype / interactive DeFi workspace. Crossflow includes real wallet connectivity and read-only protocol integrations, alongside clearly separated simulated portfolio actions. It is not yet a production lending protocol and does not execute live lending, borrowing, repayment, withdrawal, or bridge transactions.
 
-## What Crossflow includes
+## What Makes Crossflow Different
 
-### Unified DeFi workspace
-The dashboard brings together:
-- Overview and portfolio views
+Crossflow combines six connected capabilities to create a more intelligent DeFi experience.
+
+### 1. A Unified Multi-Chain DeFi Workspace
+Explore key lending and borrowing activities from one interface instead of navigating disconnected protocol dashboards.
+
+- Overview and portfolio visibility
 - Markets, Supply, Borrow, Repay, and Withdraw interfaces
-- Cross-chain transfer tracking
+- Cross-chain activity tracking
 - Positions and transaction history
-- Risk Centre and Opportunity Finder
-- Borrowing scenario Simulator
-- Crossflow AI Copilot
-- Notifications and Settings
+- Notifications and personalized settings
 
-### Wallet and network connectivity
-- Connects to an injected EVM browser wallet, such as MetaMask.
-- Reads the connected account and native-token balance from the selected network.
-- Supports network switching for X Layer, Ethereum, BNB Smart Chain, Polygon, Arbitrum One, and Optimism.
-- Uses wallet and network state to determine when live protocol account data can be requested.
+### 2. Live Protocol and Market Intelligence
+Access real protocol information to better understand market conditions and lending opportunities.
 
-Wallet connectivity is real, but the lending and transfer actions described below remain simulation-only.
+- **Aave V3:** Read-only reserve data, supply and borrow rates, liquidity-related values, and connected-wallet account information across nine configured networks.
+- **Morpho Blue:** Market configurations, trailing supply and borrow APY averages, liquidity information, and wallet positions through the public Morpho API.
+- **Market prices:** CoinGecko-powered token price data where available.
 
-### Live Aave V3 data
-Crossflow reads Aave V3 data through public RPC calls and Aave protocol data-provider contracts. The configured Aave network deployments are:
-- Ethereum
-- Arbitrum One
-- Optimism
-- Polygon
-- Base
-- BNB Chain
-- Avalanche
-- Scroll
-- X Layer
+### 3. AI-Powered DeFi Intelligence
+Crossflow AI Copilot, powered by Groq, helps users interpret complex DeFi information and make more informed decisions.
 
-The read-only integration retrieves reserve configuration, supply and borrow rates, liquidity-related values, and wallet-specific Aave account/position data. Account data is shown only when the connected wallet and selected Aave network match.
+- Explanations of DeFi concepts and protocol metrics
+- Context-aware insights using supplied account information
+- Guidance on collateral, LTV, APY/APR, liquidity, and liquidation risk
+- Financial calculations with stated assumptions
+- Explanations of market conditions and potential risk factors
 
-### Morpho Blue data
-The Morpho integration uses the public Morpho API to retrieve:
-- Listed market configurations
-- Trailing supply and borrow APY averages
-- Market liquidity information
-- Wallet positions through the Morpho user positions endpoint
+The Copilot provides informational assistance. It does not execute transactions or independently verify account data.
 
-Morpho values are displayed with data-availability and unit context. In particular, raw token-unit quantities are not presented as USD values unless an appropriate conversion is available.
+### 4. Risk Analysis and Strategy Simulation
+Understand potential outcomes before committing to a strategy.
 
-### Crossflow AI Copilot
-The AI Copilot is powered by the Groq API and is designed to:
-- Explain DeFi concepts and Crossflow features
-- Interpret supplied account context
-- Explain collateral, LTV, APY/APR, liquidity, and liquidation-risk concepts
-- Work through calculations while stating assumptions
-- Distinguish live account snapshots from unavailable data and demo data
+- Risk Centre for portfolio and borrowing-risk visibility
+- Health-factor and liquidation-risk context where data is available
+- Opportunity Finder for exploring lending and borrowing opportunities
+- Simulator for modelling borrowing scenarios and projected outcomes
 
-The Copilot does not execute transactions or independently verify the supplied wallet snapshot. It must not be treated as a substitute for protocol documentation or independent financial review.
+Simulations and illustrative comparisons are decision-support tools, not guaranteed forecasts or live protocol execution.
 
-### OKX X Layer and TapeOut integration
-Crossflow includes a TapeOut circuit integration on **OKX X Layer (chain ID 196)**.
+### 5. OKX X Layer and TapeOut Integration
+Crossflow incorporates an on-chain policy-evaluation component through TapeOut on OKX X Layer.
 
-The application makes read-only contract calls to inspect circuit metadata and evaluate configured inputs. The borrowing interface can submit capacity and requested-amount values to the X Layer comparator endpoint and receive an **ALLOW** or **DENY** result. The verification endpoint also reads circuit metadata, test evaluations, and registration evidence from X Layer.
+- Reads circuit metadata from deployed X Layer contracts
+- Evaluates configured borrowing capacity and requested amounts
+- Returns an on-chain **ALLOW** or **DENY** comparator result
+- Provides access to circuit verification information
 
-This is an on-chain circuit-evaluation integration, not an on-chain lending integration. A comparator result does not approve, originate, or execute a loan.
+This connects programmable policy evaluation with the borrowing experience. It does not constitute loan approval, underwriting, or execution of a lending transaction.
 
-- TapeOut processor: `0xdc76f123838b5398A173D215a2c8338Ad189C9a8`
-- Transistor contract: `0x05264cf3862266165401d3961935D0D230bC8fd6`
-- Network: [OKX X Layer](https://www.okx.com/xlayer)
+### 6. Wallet Connectivity and Transparent Workflows
+Connect an EVM-compatible wallet to access network and account context.
 
-The repository's `tapeout-design/` directory contains circuit design, netlist, simulation, and verification scripts.
+- Wallet connection and account detection
+- Network switching across supported chains
+- Native-token balance visibility
+- Wallet-aware protocol data retrieval
+- Clearly distinguished live data and simulated actions
+
+**Important prototype distinction:** Crossflow's wallet connectivity and read-only integrations are real. Supply, Borrow, Repay, Withdraw, and cross-chain transfer tracking currently operate through simulated demo workflows. They do not execute live lending or bridge transactions.
 
 ## Important prototype boundaries
 
