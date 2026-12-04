@@ -21,6 +21,8 @@ DeFi lending and borrowing opportunities are distributed across protocols and bl
 - **Disconnected portfolio visibility:** users may need separate tools to understand positions and activity across networks.
 - **Difficult strategy evaluation:** comparing possible borrowing and lending scenarios requires users to assemble data and assumptions from different sources.
 
+These are not merely interface inconveniences. Research on Aave V3 has documented recursive leverage, borrower behaviour, and concentrated liquidation dynamics, illustrating why understanding collateral and debt exposure matters to active lending-market participants. See the [Bank of Canada’s 2026 study of DeFi lending, leverage, and liquidation risk](https://www.bankofcanada.ca/2026/04/staff-analytical-paper-2026-13/). Aave's own [2025 year-in-review](https://aave.com/blog/aave-2025-recap) also describes the scale of activity in DeFi lending markets.
+
 ### The solution
 
 Crossflow aims to provide a unified intelligence workspace for multi-chain lending and borrowing. It combines:
@@ -32,14 +34,43 @@ Crossflow aims to provide a unified intelligence workspace for multi-chain lendi
 - Opportunity discovery and cross-chain activity visibility.
 - Programmable policy evaluation through TapeOut on OKX X Layer.
 
-### Who Crossflow is designed for
+### Who Crossflow is for
 
-1. **Individual DeFi users** who want a clearer view of markets, positions, and borrowing risk.
-2. **Advanced DeFi strategists and active borrowers** who compare lending opportunities and model possible outcomes.
-3. **DeFi funds and portfolio managers** who need consolidated monitoring and risk context across protocols and networks.
-4. **Web3 developers and businesses** exploring programmable policy checks and DeFi intelligence integrations.
+Crossflow is focused first on people who actively use DeFi lending markets—not every crypto holder or every Web3 business.
 
-Crossflow is designed for a global DeFi audience. These are intended user segments; market demand and willingness to pay have not yet been established through paid-customer or interview validation.
+**Primary audience: active DeFi borrowers and experienced lending users**
+
+These users supply collateral, borrow assets, manage debt, and monitor positions across one or more lending protocols. They need to understand how market changes, collateral values, borrowing costs, and liquidity affect their positions.
+
+Crossflow is intended to help them:
+- Compare lending and borrowing conditions across supported protocols and networks.
+- Understand collateral, LTV, health-factor, and liquidation-risk information.
+- Review wallet and position context alongside market information.
+- Explore the possible effects of changing borrowing amounts or assumptions before acting.
+
+This is the strongest initial audience because it maps directly to Crossflow's current lending-market, wallet, risk, Copilot, and Simulator capabilities.
+
+**Secondary audience: DeFi lenders and yield-focused capital allocators**
+
+These users supply assets to lending markets and compare potential returns, utilization, liquidity, and protocol conditions. They need more than an APY figure: they need context about the market and the risks associated with a yield opportunity.
+
+Crossflow is intended to help them:
+- Compare supply rates and market conditions.
+- Review liquidity and protocol information where available.
+- Understand the trade-offs behind different lending opportunities.
+- Keep relevant market and portfolio information in one place.
+
+**Longer-term audience: DeFi funds and professional portfolio managers**
+
+Teams managing multiple wallets or substantial DeFi exposure may need consolidated monitoring, repeatable risk review, and shared visibility across protocols. Crossflow's multi-chain intelligence and risk direction could serve this need, but institutional-grade permissions, reporting, team workflows, and service guarantees should be developed and validated before this group is presented as a fully served customer segment.
+
+**Longer-term audience: Web3 developers and businesses**
+
+Developers building DeFi applications may find value in reusable market intelligence or programmable policy-evaluation components. Crossflow's TapeOut integration provides an early example of policy evaluation connected to a lending workflow. However, a production API, developer platform, service-level commitments, and commercial integrations are not being claimed as existing features.
+
+**Initial focus:** active borrowers and experienced lending users first; yield-focused lenders next. Funds, portfolio managers, developers, and businesses are potential expansion segments rather than equally mature target markets today.
+
+Crossflow is intended for a global DeFi audience. These audience definitions are product hypotheses informed by the nature of DeFi lending and the capabilities being built; they are not claims of validated customer demand, paying users, or completed customer interviews.
 
 ---
 
@@ -143,7 +174,7 @@ Crossflow's TapeOut integration is intended as a meaningful policy-evaluation co
 
 Crossflow addresses a problem created by the multi-chain DeFi environment: lending markets, portfolio positions, and risk information are distributed across different protocols and networks. As users interact with more protocols and chains, the work required to compare opportunities and monitor exposure can become more complex.
 
-The initial audience is global and includes individual users, advanced strategists, funds and portfolio managers, and Web3 developers or businesses. Crossflow's initial product focus is on active DeFi users and borrowers, with professional and business use cases as longer-term opportunities.
+The initial market focus is active DeFi borrowers and experienced lending users, followed by yield-focused lenders. These users interact directly with the lending-market, position, and risk workflows that Crossflow is designed to bring together. Professional funds, portfolio managers, and developers represent possible expansion markets once the product has the additional capabilities and validation those customers would expect.
 
 ### Competitive landscape
 
