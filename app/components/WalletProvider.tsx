@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   createContext,
@@ -63,32 +63,71 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState('');
 
   const refreshWallet = useCallback(async () => {
-    if (!window.ethereum) return;
+    if (localStorage.getItem('crossflow-wallet-disconnected') === 'true') {
+      setAddress(null);
+      setNetwork(null);
+      setBalance(null);
+      setError('');
+      return;
+    }
+
+    const provider = window.ethereum;
+
+    if (!provider) {
+      setAddress(null);
+      setNetwork(null);
+      setBalance(null);
+      return;
+    }
 
     try {
-      const accounts = await window.ethereum.request({ method: 'eth_accounts' }) as string[];
-      const chainId = await window.ethereum.request({ method: 'eth_chainId' }) as string;
+      const accounts = await provider.request({
+        method: 'eth_accounts',
+      }) as string[];
+
+      const chainId = await provider.request({
+        method: 'eth_chainId',
+      }) as string;
+
+      if (localStorage.getItem('crossflow-wallet-disconnected') === 'true') {
+        setAddress(null);
+        setNetwork(null);
+        setBalance(null);
+        setError('');
+        return;
+      }
+
+      const activeAddress = accounts?.[0] as Address | undefined;
       const activeNetwork = walletNetworks.find(
         item => item.hex.toLowerCase() === chainId.toLowerCase()
       );
 
-      const activeAddress = accounts?.[0] as Address | undefined;
       setAddress(activeAddress ?? null);
       setNetwork(activeNetwork ?? null);
+      setBalance(null);
+      setError('');
 
-      if (!activeAddress || !activeNetwork) {
-        setBalance(null);
-        return;
-      }
+      if (!activeAddress || !activeNetwork) return;
 
-      const rawBalance = await window.ethereum.request({
+      const rawBalance = await provider.request({
         method: 'eth_getBalance',
         params: [activeAddress, 'latest'],
       }) as string;
 
+      if (localStorage.getItem('crossflow-wallet-disconnected') === 'true') {
+        setAddress(null);
+        setNetwork(null);
+        setBalance(null);
+        setError('');
+        return;
+      }
+
       setBalance(formatEther(BigInt(rawBalance)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to read wallet.');
+      setBalance(null);
+      setError(
+        err instanceof Error ? err.message : 'Unable to read wallet.'
+      );
     }
   }, []);
 
@@ -102,6 +141,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setBalance(null);
       void refreshWallet();
     };
+
     const handleChainChanged = () => {
       setBalance(null);
       void refreshWallet();
@@ -117,59 +157,84 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, [refreshWallet]);
 
   const connectWallet = useCallback(async () => {
-    if (!window.ethereum) {
-      setError('MetaMask was not detected. Please install MetaMask.');
+    const provider = window.ethereum;
+
+    if (!provider) {
+      setError('No compatible browser wallet was detected.');
       return;
     }
 
     setLoading(true);
     setError('');
+    localStorage.removeItem('crossflow-wallet-disconnected');
+
     try {
-      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      await provider.request({ method: 'eth_requestAccounts' });
       await refreshWallet();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Wallet connection failed.');
+      setError(
+        err instanceof Error ? err.message : 'Wallet connection failed.'
+      );
     } finally {
       setLoading(false);
     }
   }, [refreshWallet]);
 
   const switchNetwork = useCallback(async (item: WalletNetwork) => {
-    if (!window.ethereum) {
-      setError('MetaMask was not detected.');
+    const provider = window.ethereum;
+
+    if (!provider) {
+      setError('No compatible browser wallet was detected.');
       return;
     }
 
     setLoading(true);
     setError('');
+
     try {
       try {
-        await window.ethereum.request({
+        await provider.request({
           method: 'wallet_switchEthereumChain',
           params: [{ chainId: item.hex }],
         });
       } catch (switchError) {
-        if ((switchError as { code?: number }).code !== 4902) throw switchError;
-        await window.ethereum.request({
+        if ((switchError as { code?: number }).code !== 4902) {
+          throw switchError;
+        }
+
+        await provider.request({
           method: 'wallet_addEthereumChain',
           params: [{
             chainId: item.hex,
             chainName: item.name,
-            nativeCurrency: { name: item.symbol, symbol: item.symbol, decimals: 18 },
+            nativeCurrency: {
+              name: item.symbol,
+              symbol: item.symbol,
+              decimals: 18,
+            },
             rpcUrls: [item.rpc],
             blockExplorerUrls: [item.explorer],
           }],
         });
+
+        await provider.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: item.hex }],
+        });
       }
+
       await refreshWallet();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Network switch failed.');
+      setError(
+        err instanceof Error ? err.message : 'Network switch failed.'
+      );
     } finally {
       setLoading(false);
     }
   }, [refreshWallet]);
 
   const disconnectWallet = useCallback(() => {
+    localStorage.setItem('crossflow-wallet-disconnected', 'true');
     setAddress(null);
     setBalance(null);
     setNetwork(null);
@@ -177,10 +242,19 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <WalletContext.Provider value={{
-      address, network, balance, loading, error,
-      connectWallet, switchNetwork, refreshWallet, disconnectWallet,
-    }}>
+    <WalletContext.Provider
+      value={{
+        address,
+        network,
+        balance,
+        loading,
+        error,
+        connectWallet,
+        switchNetwork,
+        refreshWallet,
+        disconnectWallet,
+      }}
+    >
       {children}
     </WalletContext.Provider>
   );
@@ -188,8 +262,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
 export function useWallet() {
   const context = useContext(WalletContext);
+
   if (!context) {
     throw new Error('useWallet must be used inside WalletProvider.');
   }
+
   return context;
 }

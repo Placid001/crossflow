@@ -1,48 +1,43 @@
+﻿import { NextResponse } from 'next/server';
 
-import { NextResponse } from 'next/server';
-
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  const apiKey = process.env.COINGECKO_API_KEY;
+const emptyPrices = {
+  OKB: null,
+  ETH: null,
+  BNB: null,
+  POL: null,
+};
 
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: 'Price API key is not configured.' },
-      { status: 500 }
-    );
-  }
+export async function GET() {
+  const url =
+    'https://api.coingecko.com/api/v3/simple/price?ids=okb,ethereum,binancecoin,polygon-ecosystem-token&vs_currencies=usd';
 
   try {
-    const response = await fetch(
-      'https://api.coingecko.com/api/v3/simple/price?ids=okb,ethereum,binancecoin,polygon-ecosystem-token&vs_currencies=usd',
-      {
-        headers: {
-          'x-cg-demo-api-key': apiKey,
-        },
-        cache: 'no-store',
-      }
-    );
+    const response = await fetch(url, {
+      headers: { accept: 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(7000),
+    });
 
     if (!response.ok) {
-      return NextResponse.json(
-        { error: 'Unable to retrieve market prices.' },
-        { status: response.status }
-      );
+      console.warn('Price provider returned:', response.status);
+      return NextResponse.json(emptyPrices);
     }
 
     const data = await response.json();
 
     return NextResponse.json({
-      OKB: data.okb?.usd ?? null,
-      ETH: data.ethereum?.usd ?? null,
-      BNB: data.binancecoin?.usd ?? null,
-      POL: data['polygon-ecosystem-token']?.usd ?? null,
+      OKB: typeof data.okb?.usd === 'number' ? data.okb.usd : null,
+      ETH: typeof data.ethereum?.usd === 'number' ? data.ethereum.usd : null,
+      BNB: typeof data.binancecoin?.usd === 'number' ? data.binancecoin.usd : null,
+      POL: typeof data['polygon-ecosystem-token']?.usd === 'number'
+        ? data['polygon-ecosystem-token'].usd
+        : null,
     });
-  } catch {
-    return NextResponse.json(
-      { error: 'Market price service is temporarily unavailable.' },
-      { status: 503 }
-    );
+  } catch (error) {
+    console.warn('Token prices temporarily unavailable:', error);
+    return NextResponse.json(emptyPrices);
   }
 }

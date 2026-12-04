@@ -63,6 +63,7 @@ export type ActionInput = {
   amount: number;
   sourceNetwork?: string;
   destinationNetwork?: string;
+  network?: string;
 };
 
 export type ActionResult =
@@ -289,11 +290,10 @@ export function applyDemoAction(
   ) as DemoAccount["networkWallet"];
 
   const positions = account.positions.map(p => ({ ...p }));
-  const position = positions.find(p => p.asset === input.asset);
-
-  if (!position) {
-    return { ok: false, error: "Position not found." };
-  }
+  const operationNetwork = input.network ?? market.network;
+  let position = positions.find(
+    p => p.asset === input.asset && p.network === operationNetwork
+  );
 
   let description = "";
   let transactionNetwork = market.network;
@@ -332,11 +332,33 @@ export function applyDemoAction(
     description = `Transferred ${amount} ${input.asset} from ${sourceNetwork} to ${destinationNetwork} (simulation)`;
     transactionNetwork = sourceNetwork;
   } else {
-    const operationNetwork = market.network;
+    if (!networkWallet[operationNetwork]) {
+      networkWallet[operationNetwork] = {
+        USDC: 0,
+        ETH: 0,
+        WBTC: 0,
+      };
+    }
+
     const networkBalances = networkWallet[operationNetwork];
 
-    if (!networkBalances) {
-      return { ok: false, error: `No wallet balance is configured for ${operationNetwork}.` };
+    if (!position && (input.action === "Supply" || input.action === "Borrow")) {
+      position = {
+        asset: input.asset,
+        name: market.name,
+        network: operationNetwork,
+        supplied: 0,
+        borrowed: 0,
+        accruedSupplyInterest: 0,
+        accruedBorrowInterest: 0,
+        apy: market.apy,
+        color: market.color,
+      };
+      positions.push(position);
+    }
+
+    if (!position) {
+      return { ok: false, error: `No ${input.asset} position exists on ${operationNetwork}.` };
     }
 
     switch (input.action) {
@@ -361,7 +383,7 @@ export function applyDemoAction(
         }
 
         const remainingPositions = positions.map(p =>
-          p.asset === input.asset
+          p.asset === input.asset && p.network === operationNetwork
             ? { ...p, supplied: quantity(p.supplied - amount) }
             : p
         );
@@ -387,7 +409,14 @@ export function applyDemoAction(
       }
 
       case "Borrow": {
-        const currentTotals = accountTotals({ ...account, wallet, positions });
+        const networkPositions = positions.filter(
+          p => p.network === operationNetwork
+        );
+        const currentTotals = accountTotals({
+          ...account,
+          wallet,
+          positions: networkPositions,
+        });
         const requestedUsd = amount * market.priceUsd;
 
         if (requestedUsd > currentTotals.borrowCapacity) {
@@ -473,5 +502,58 @@ export function applyDemoAction(
     ok: true,
     account: nextAccount,
     transaction,
+  };
+}
+
+export function accountTotalsForNetwork(account: DemoAccount, network: string) {
+  const positions = account.positions.filter(
+    (position) => position.network === network
+  );
+
+  let supplied = 0;
+  let borrowed = 0;
+  let collateralUsd = 0;
+  let liquidationCollateralUsd = 0;
+
+  for (const position of positions) {
+    const market = demoMarkets.find(
+      (item) => item.asset === position.asset
+    );
+
+    if (!market) continue;
+
+    const suppliedAmount =
+      position.supplied + (position.accruedSupplyInterest ?? 0);
+    const borrowedAmount =
+      position.borrowed + (position.accruedBorrowInterest ?? 0);
+
+    const suppliedUsd = suppliedAmount * market.priceUsd;
+
+    supplied += suppliedAmount;
+    borrowed += borrowedAmount;
+    collateralUsd += suppliedUsd * market.collateralFactor;
+    liquidationCollateralUsd += suppliedUsd * market.liquidationThreshold;
+  }
+
+  const borrowedUsd = positions.reduce((total, position) => {
+    const market = demoMarkets.find(
+      (item) => item.asset === position.asset
+    );
+    if (!market) return total;
+
+    return total +
+      (position.borrowed + (position.accruedBorrowInterest ?? 0)) *
+      market.priceUsd;
+  }, 0);
+
+  return {
+    supplied,
+    borrowed,
+    collateralUsd,
+    borrowCapacity: Math.max(0, collateralUsd - borrowedUsd),
+    liquidationCollateralUsd,
+    healthFactor:
+      borrowedUsd > 0 ? liquidationCollateralUsd / borrowedUsd : null,
+    ltv: collateralUsd > 0 ? borrowedUsd / collateralUsd : 0,
   };
 }
