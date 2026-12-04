@@ -1,8 +1,16 @@
 # Crossflow
 
-**Crossflow is an intelligent, multi-chain DeFi lending and borrowing workspace.** It brings protocol market data, wallet and network context, portfolio risk visibility, scenario modelling, and AI-assisted explanations into one interface.
+## Intelligent Finance. Connected Across Chains.
 
-The project is built around a practical goal: make it easier to understand lending opportunities and borrowing exposure across DeFi ecosystems without hiding the assumptions or limitations behind the numbers.
+**Crossflow is an AI-powered, multi-chain DeFi intelligence platform designed to make decentralized lending and borrowing more connected, transparent, and understandable.**
+
+DeFi liquidity and lending opportunities are spread across networks and protocols, leaving users to navigate fragmented markets, disconnected information, and complex risk decisions. Crossflow brings these pieces together in one intelligent workspace.
+
+By combining live protocol intelligence, cross-chain market visibility, portfolio risk analysis, AI-powered financial guidance, strategy simulation, and programmable policy evaluation, Crossflow helps users move beyond simply viewing DeFi markets to understanding the opportunities and risks behind them.
+
+Built with an ecosystem-oriented approach, Crossflow brings together integrations across Aave, Morpho, OKX X Layer, and TapeOut—connecting market intelligence with AI-assisted decision support and on-chain policy evaluation.
+
+**Our vision is a more intelligent DeFi experience: one where users can understand markets across chains, evaluate financial strategies, and make better-informed lending and borrowing decisions from a unified interface.**
 
 > **Project status:** Hackathon prototype / interactive DeFi workspace. Crossflow includes real wallet connectivity and read-only protocol integrations, alongside clearly separated simulated portfolio actions. It is not yet a production lending protocol and does not execute live lending, borrowing, repayment, withdrawal, or bridge transactions.
 
