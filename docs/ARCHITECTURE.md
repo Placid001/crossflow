@@ -1,77 +1,111 @@
-# Crossflow architecture
+# Crossflow Architecture
 
-This document describes the current repository implementation. It distinguishes live read integrations from the browser-persisted demo account and from the TapeOut circuit evaluation service.
+Crossflow uses a modular architecture that connects its multi-chain interface, wallet infrastructure, protocol data sources, AI services, and on-chain policy evaluation into one application.
 
-## High-level structure
+The architecture separates user-interface operations, external integrations, live blockchain data, and simulated account workflows.
 
-```text
-Browser
-├── Public landing page (app/page.tsx)
-└── Dashboard (app/dashboard/page.tsx)
-    ├── WalletProvider / XLayerWallet
-    ├── Aave market and account views
-    ├── Morpho market and position views
-    ├── Simulated demo account and ledger
-    ├── Simulator and opportunity views
-    ├── AI Copilot UI
-    └── TapeOut verification UI
+## 1. System Architecture
 
-Next.js route handlers (app/api)
-├── /api/aave/[network]/markets
-├── /api/aave/[network]/account
-├── /api/morpho/markets
-├── /api/morpho/users/[address]/positions
-├── /api/prices
-├── /api/copilot
-└── /api/tapeout/*
-       │
-       ├── Aave V3 contracts / public RPCs
-       ├── Morpho public API
-       ├── CoinGecko public API
-       ├── Groq API
-       └── OKX X Layer RPC and deployed TapeOut contracts
-```
+The application is organized into four primary layers:
 
-## Frontend
+### Presentation Layer
+The Next.js and React frontend provides:
+- Public landing page and dashboard
+- Wallet connection and network management
+- Markets, portfolio, and protocol information
+- Risk Centre and Opportunity Finder
+- Strategy Simulator
+- AI Copilot interface
+- TapeOut circuit verification interface
 
-- Next.js App Router provides the landing page, dashboard route, and server API routes.
-- React components manage wallet state, market data loading, dashboard navigation, and user interactions.
-- The dashboard's simulated account engine is in `lib/demo/`. It maintains demo balances, positions, transactions, interest accrual, and ledger snapshots in browser storage through its account hook.
-- The wallet context is separate from the simulated account. A connected wallet does not convert demo ledger actions into blockchain transactions.
+### Application and API Layer
+Next.js API routes coordinate requests between the frontend and external services.
 
-## Server/API layer
+Responsibilities include:
+- Retrieving Aave V3 market and account information
+- Fetching Morpho market and position data
+- Retrieving token prices
+- Processing AI Copilot requests
+- Reading and evaluating TapeOut circuit information
 
-Route handlers isolate third-party and blockchain reads from the browser UI:
-- Aave routes validate the requested network and wallet address before reading protocol data.
-- Morpho routes validate chain IDs or wallet addresses and call the Morpho API.
-- The price route calls CoinGecko and returns nullable prices when provider data is unavailable.
-- The Copilot route validates conversation input and calls Groq with a server-side API key.
-- TapeOut routes read circuit metadata and evaluate inputs through the X Layer public RPC.
+### Blockchain and External Integration Layer
+Crossflow connects to external ecosystems and services:
 
-## Data and trust boundaries
-
-1. **Wallet state:** sourced from the injected browser wallet and the currently selected EVM network.
-2. **Protocol state:** sourced from read-only Aave contract calls and Morpho API responses; it may be unavailable or stale.
-3. **Demo state:** browser-local simulated data; it is not a chain state or a financial record.
-4. **AI output:** generated from the conversation and optional account snapshot supplied by the application; it is not an independent oracle.
-5. **TapeOut result:** an on-chain circuit evaluation result for the submitted inputs; it is not a loan execution or a security certification.
-
-## Key configuration locations
-
-| Concern | Source |
+| Integration | Purpose |
 |---|---|
-| Wallet network definitions | `app/components/WalletProvider.tsx` |
+| Aave V3 | Lending market and account data |
+| Morpho Blue | Market and position intelligence |
+| OKX X Layer | Blockchain network for TapeOut integration |
+| TapeOut | On-chain circuit and policy evaluation |
+| CoinGecko | Token price information |
+| Groq | AI-powered Copilot responses |
+| EVM wallet provider | Wallet connection and network interaction |
+
+### Account and Simulation Layer
+The demo account engine maintains simulated portfolio operations independently of the connected wallet.
+
+It manages:
+- Demo balances and positions
+- Supply and borrowing simulations
+- Repayment and withdrawal simulations
+- Interest accrual calculations
+- Simulated transaction history
+
+These records are persisted in browser storage and are separate from blockchain state.
+
+## 2. Application Request Flow
+
+The typical data flow is:
+
+1. A user interacts with the Crossflow dashboard.
+2. The frontend identifies the required data or operation.
+3. Requests are handled by application logic or Next.js API routes.
+4. External services, protocol APIs, or blockchain RPC endpoints provide the requested information.
+5. The application processes the response and presents it in the relevant dashboard component.
+
+Simulated account operations follow a separate local application flow and do not submit lending transactions to external protocols.
+
+## 3. Core Integration Routes
+
+| Route | Responsibility |
+|---|---|
+| `/api/aave/[network]/markets` | Aave market data |
+| `/api/aave/[network]/account` | Aave wallet account data |
+| `/api/morpho/markets` | Morpho market information |
+| `/api/morpho/users/[address]/positions` | Morpho wallet positions |
+| `/api/prices` | Token price information |
+| `/api/copilot` | AI Copilot requests |
+| `/api/tapeout/*` | TapeOut circuit information and evaluation |
+
+## 4. Data and Trust Boundaries
+
+Crossflow keeps distinct data sources separate:
+
+- **Wallet data:** Obtained from the connected EVM wallet and selected network.
+- **Protocol data:** Retrieved through read-only Aave contract calls and Morpho API requests.
+- **Market prices:** Retrieved from CoinGecko where available.
+- **Simulated account data:** Stored locally in the browser; not authoritative blockchain records.
+- **AI responses:** Generated using conversation context and optional application-provided account information.
+- **TapeOut evaluations:** Results of configured on-chain circuit evaluations, not lending approvals or security certifications.
+
+## 5. Key Repository Components
+
+| Component | Location |
+|---|---|
+| Wallet and network configuration | `app/components/WalletProvider.tsx` |
 | Aave deployments | `lib/aave/deployments.ts` |
 | Aave RPC client | `lib/aave/client.ts` |
-| X Layer chain definition | `lib/blockchain/xlayer.ts` |
-| Demo account logic | `lib/demo/engine.ts`, `lib/demo/ledger.ts` |
-| Copilot API | `app/api/copilot/route.ts` |
-| Morpho API | `app/api/morpho/markets/route.ts` |
-| TapeOut endpoints | `app/api/tapeout/` |
+| X Layer configuration | `lib/blockchain/xlayer.ts` |
+| Demo account engine | `lib/demo/engine.ts` |
+| Demo ledger | `lib/demo/ledger.ts` |
+| AI Copilot API | `app/api/copilot/route.ts` |
+| Morpho integration | `app/api/morpho/` |
+| TapeOut integration | `app/api/tapeout/` |
 
-## Current architecture limitations
+## 6. Architecture and Operational Considerations
 
-- Live lending, borrowing, repayment, withdrawal, and bridge execution are not implemented as user transaction flows.
-- Demo account persistence is local to a browser.
-- Public RPC and third-party API dependencies can fail or rate-limit.
-- The application has not undergone a formal security audit.
+- Live lending, borrowing, repayment, withdrawal, and bridge transaction execution are not currently implemented.
+- Demo account data is persisted locally within the browser.
+- Public RPC endpoints and third-party APIs may experience downtime, latency, or rate limits.
+- AI-generated information may be incomplete and should be independently assessed.
+- Crossflow has not undergone a formal security audit.
