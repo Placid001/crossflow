@@ -12,7 +12,7 @@ Built with an ecosystem-oriented approach, Crossflow brings together integration
 
 **Our vision is a more intelligent DeFi experience: one where users can understand markets across chains, evaluate financial strategies, and make better-informed lending and borrowing decisions from a unified interface.**
 
-> **Project status:** Hackathon prototype / interactive DeFi workspace. Crossflow includes real wallet connectivity and read-only protocol integrations, alongside clearly separated simulated portfolio actions. It is not yet a production lending protocol and does not execute live lending, borrowing, repayment, withdrawal, or bridge transactions.
+> **Implementation status:** Crossflow combines live wallet connectivity and read-only protocol integrations with clearly identified simulated portfolio workflows. Supply, Borrow, Repay, Withdraw, and bridge transactions are not currently executed on-chain.
 
 ## What Makes Crossflow Different
 
@@ -74,35 +74,47 @@ Connect an EVM-compatible wallet to access network and account context.
 - Wallet-aware protocol data retrieval
 - Clearly distinguished live data and simulated actions
 
-**Important prototype distinction:** Crossflow's wallet connectivity and read-only integrations are real. Supply, Borrow, Repay, Withdraw, and cross-chain transfer tracking currently operate through simulated demo workflows. They do not execute live lending or bridge transactions.
+**Implementation distinction:** Crossflow's wallet connectivity and read-only integrations are real. Supply, Borrow, Repay, Withdraw, and cross-chain transfer tracking currently operate through simulated demo workflows. They do not execute live lending or bridge transactions.
 
-## Important prototype boundaries
+## Implementation Status and Transparency
 
-Crossflow deliberately separates live reads from simulated actions:
+Crossflow distinguishes between **live integrations, read-only blockchain interactions, and simulated product workflows**. This makes the capabilities and execution boundaries clear to users.
+
+### Live Integrations and Read-Only Data
+
+| Capability | Implementation status |
+|---|---|
+| EVM wallet connection | Live wallet interaction |
+| Network switching | Live wallet interaction |
+| Native-token balances | Read from connected network |
+| Aave V3 markets and account data | Live, read-only blockchain calls |
+| Morpho Blue markets and positions | Live, read-only API requests |
+| Token prices | CoinGecko API, where available |
+| TapeOut circuit metadata and evaluation | Live X Layer contract interactions |
+| AI Copilot | Groq-powered responses using supplied application context |
+
+### Simulated Product Workflows
 
 | Capability | Current implementation |
 |---|---|
-| Wallet connection and network switching | Live injected-wallet interaction |
-| Native-token balance | Read from the connected network |
-| Aave V3 markets and account positions | Live, read-only protocol contract calls |
-| Morpho Blue markets and wallet positions | Live, read-only Morpho API requests |
-| Token price display | Public CoinGecko price endpoint; values may be unavailable |
-| TapeOut circuit metadata and evaluation | Live, read-only calls to deployed X Layer contracts |
-| Supply, Borrow, Repay, Withdraw actions | Simulated demo-account ledger |
-| Cross-chain transfer action and tracker | Simulated; does not bridge or move tokens |
-| Simulator and demo opportunity comparisons | Illustrative assumptions and demo-market data |
-| AI Copilot | Groq-generated assistance using only the context supplied to it |
+| Supply and Withdraw | Simulated account operations |
+| Borrow and Repay | Simulated account operations |
+| Cross-chain transfers | Simulated transfer workflow; no assets are bridged |
+| Transaction history | Includes simulated transaction records |
+| Portfolio balances and positions | May include locally stored simulated data |
+| Strategy Simulator | Illustrative scenarios and assumptions |
+| Opportunity Finder | Includes illustrative market comparisons |
 
-### What this means
-- Demo balances, positions, accrued interest, and transaction records are stored in the browser's `localStorage`. They are not on-chain balances or authoritative financial records.
-- Demo-market prices, APYs, collateral factors, and opportunity comparisons are illustrative. They are not live protocol quotes.
-- A successful cross-chain route or transfer simulation does not mean a bridge transaction was submitted.
-- The TapeOut comparator performs a policy calculation on X Layer, but does not move assets or execute an Aave/Morpho lending operation.
-- Aave and Morpho integrations currently provide protocol data reads; the app does not submit live supply, borrow, repay, or withdraw transactions.
-- The project has not been formally audited. TapeOut circuit test results and metadata checks are not formal verification or a security audit.
+### Technical Clarifications
 
-Use the live protocol data and simulated workspace with those distinctions in mind.
+- **Simulated account data:** Simulated balances, positions, interest accruals, and transaction records are stored in browser `localStorage`. They are not authoritative on-chain financial records.
+- **Market assumptions:** Illustrative APYs, prices, collateral factors, and opportunity comparisons must not be interpreted as live protocol quotes unless explicitly sourced from a live integration.
+- **Cross-chain operations:** A displayed or completed transfer simulation does not submit a bridge transaction or move tokens.
+- **Protocol interactions:** Aave and Morpho currently provide read-only data. Crossflow does not submit live supply, borrow, repay, or withdraw transactions to these protocols.
+- **TapeOut evaluation:** The X Layer circuit evaluates configured policy inputs and returns a comparator result. An **ALLOW** result is not a loan approval, underwriting guarantee, or execution of a lending transaction.
+- **Security assurance:** Crossflow has not undergone a formal security audit. Circuit tests and metadata checks do not constitute a formal security audit or proof of protocol security.
 
+Crossflow brings together multi-chain protocol intelligence, AI-assisted decision support, risk analysis, strategy modelling, and programmable policy evaluation in a unified DeFi experience.
 ## Technology stack
 
 - **Framework:** Next.js 15 (App Router)
@@ -197,7 +209,7 @@ npm run start
 - Verify protocol, network, token, and market details independently before making financial decisions.
 - Market data and AI-generated explanations can be delayed, incomplete, or unavailable.
 - Do not interpret simulated positions or scenario outputs as real financial positions or guaranteed outcomes.
-- This project is an experimental software prototype, not financial advice.
+- Crossflow is an informational DeFi platform. Nothing in the application constitutes financial advice.
 
 ## Contributing
 
