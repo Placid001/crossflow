@@ -1,0 +1,20 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="orange" x1="8" y1="5" x2="29" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD21F"/><stop offset="1" stop-color="#FF681D"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="35" y1="5" x2="58" y2="33" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#18D8FF"/><stop offset="1" stop-color="#1685FF"/>
+    </linearGradient>
+    <linearGradient id="green" x1="4" y1="36" x2="28" y2="59" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00F078"/><stop offset="1" stop-color="#00CFAE"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="35" y1="37" x2="59" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E326FF"/><stop offset="1" stop-color="#8A22FF"/>
+    </linearGradient>
+  </defs>
+  <path d="M24 4H39C39 17 31 27 18 32L4 32C4 18 12 8 24 4Z" fill="url(#orange)"/>
+  <path d="M40 4C53 9 60 19 60 32H45C32 27 25 17 24 4H40Z" fill="url(#cyan)"/>
+  <path d="M4 32H18C31 37 39 47 39 60H24C12 56 4 46 4 32Z" fill="url(#green)"/>
+  <path d="M45 32H60C60 46 52 56 40 60H24C25 47 32 37 45 32Z" fill="url(#purple)"/>
+</svg>

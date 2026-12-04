@@ -5,3 +5,17 @@ node_modules/
 !.env.example
 *.log
 tsconfig.tsbuildinfo
+
+*.encoding-backup
+
+.env.local
+*.bak
+*.bak.*
+*.backup
+*.backup-*
+*.encoding-backup*
+*.heading-backup
+*.notifications-backup
+*.sky-backup
+*.sky-redesign-backup
+*.build-success-backup

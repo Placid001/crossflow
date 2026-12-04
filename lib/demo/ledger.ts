@@ -98,7 +98,7 @@ export function createInterestLedgerEntries(
 
     entries.push(
       Object.freeze({
-        id: `interest-${position.asset}-${nextAccount.lastInterestAccrualAt}`,
+        id: `interest-${position.network}-${position.asset}-${nextAccount.lastInterestAccrualAt}`,
         sequence: startingSequence + entries.length,
         action: "InterestAccrual",
         asset: position.asset,
